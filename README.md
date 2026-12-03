@@ -139,7 +139,7 @@ macOS / Linux：
 |------|---------------|
 | `minimal` | `AGENTS.md` |
 | `recommended`（默认） | `AGENTS.md` + Cursor + GitHub Copilot + Claude Code |
-| `all` | 下表中的全部 14 种 |
+| `all` | 下表中除“任意聊天工具”外的全部 14 种 |
 
 也可以指定编辑器：`-Editors agents,cursor,copilot` 或 `--editors agents,cursor,copilot`。
 先看会写哪些文件：加 `-DryRun` / `--dry-run`。
@@ -182,7 +182,7 @@ Windows 可以用：
 
 ```mermaid
 pie showData
-    title 15 种接入方式的实现形态
+    title 15 种接入方式（含通用兜底）
     "原生技能 SKILL.md" : 3
     "编辑器规则文件" : 11
     "AGENTS.md / 通用提示词" : 1

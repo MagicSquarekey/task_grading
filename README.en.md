@@ -139,7 +139,7 @@ macOS / Linux:
 |--------|----------------------|
 | `minimal` | `AGENTS.md` |
 | `recommended` (default) | `AGENTS.md` + Cursor + GitHub Copilot + Claude Code |
-| `all` | All 14 targets listed below |
+| `all` | All 14 editor targets below (excluding the chat fallback) |
 
 You can also pick editors explicitly: `-Editors agents,cursor,copilot` or `--editors agents,cursor,copilot`.
 Preview the files first with `-DryRun` / `--dry-run`.
@@ -182,7 +182,7 @@ On Windows:
 
 ```mermaid
 pie showData
-    title 15 integration targets by mechanism
+    title 15 integration targets (including the universal fallback)
     "Native skill (SKILL.md)" : 3
     "Editor rule file" : 11
     "AGENTS.md / universal prompt" : 1
