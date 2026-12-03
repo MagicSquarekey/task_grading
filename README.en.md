@@ -23,6 +23,39 @@ Portable, editor-agnostic task-grading rules for AI coding agents: decide how he
 
 In one sentence: **don't remove the process — put it where it belongs.**
 
+## Using the skill vs. not using it
+
+With the same request, the difference is not model capability — it's whether the process is predictable.
+
+| Dimension | Without the skill | With the T1–T4 skill |
+|-----------|-------------------|----------------------|
+| Grading basis | The model judges ad hoc from context | Scope / complexity / risk / intent — four dimensions |
+| Simple question | May answer directly, or over-plan | **T4 always answers directly** — no task list, no subagents |
+| Complex task | May start coding, or only do a shallow plan | **T1/T2 require requirement review, option comparison, acceptance criteria** |
+| Review | Usually no independent review | **Executor ≠ reviewer**, L1–L3 review |
+| Reporting | Unpredictable rhythm | T4 silent, T3 one line, T2/T1 stage reports |
+| User control | Repeated natural-language corrections | "Just do it / go full process" explicitly speeds up or slows down |
+| Cross-editor | Behavior differs per editor and session | One rule set, 15 integration targets |
+| Extra cost | None | One always-on rule file + workflow cost that scales with level |
+
+**What it does not change:** it does not make the model smarter or guarantee correctness; it changes how much process a task gets, who reviews it, and when to report.
+
+**When you don't need it:** pure chat, one-off factual Q&A, and latency-sensitive reversible tasks — T4 should answer directly anyway.
+
+```mermaid
+flowchart LR
+    subgraph WITHOUT["Without the skill"]
+        W1["Same request"] --> W2["Model follows its default habits"]
+        W2 --> W3["Process and outcome vary by model / editor / context"]
+    end
+    subgraph WITH["With the T1–T4 skill"]
+        S1["Same request"] --> S2["Four-dimension grading"]
+        S2 --> S3["T4 / T3 / T2 / T1"]
+        S3 --> S4["Matched workflow + independent review"]
+        S4 --> S5["Predictable delivery and reporting"]
+    end
+```
+
 ## Grading at a glance
 
 ```mermaid
