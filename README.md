@@ -1,8 +1,109 @@
-# task-grading
+# task_grading
+
+**简体中文** | [English](README.en.md)
 
 跨编辑器的任务分级规则：让 AI 先判断任务该做多重（T1–T4），再决定走多重的流程。T4 直接答，T3 直接做，T1/T2 才走完整流程。
 
 > Portable T1–T4 task-grading rules for AI coding agents. A single `AGENTS.md` covers most editors; native `SKILL.md` for ZCode / Claude Code / Codex.
+
+![levels](https://img.shields.io/badge/levels-T1%E2%80%93T4-blue)
+![editors](https://img.shields.io/badge/editors-15-green)
+![license](https://img.shields.io/badge/license-MIT-lightgrey)
+
+## 三种做法对照
+
+| 维度 | 无分级规则 | 一律走完整流程 | T1–T4 分级 |
+|------|-----------|---------------|-----------|
+| 简单问答 | 直接答，但复杂任务也容易直接开干 | 也走 6 步，慢且啰嗦 | **T4 直答** |
+| 复杂任务 | 容易漏需求、返工 | 覆盖完整，但成本固定偏高 | **T1/T2 按需走流程** |
+| 流程开销 | 低（返工成本另算） | 高，且与任务难度无关 | **随任务级别伸缩** |
+| 审查覆盖 | 靠运气 | 每个任务都审查 | **T1/T2 强制独立审查，T3 自检** |
+| 用户打扰 | 少 | 多（方案、进度、报告） | **只在 T1/T2 阶段汇报** |
+| 可预测性 | 低 | 高但僵硬 | **高，且支持动态升降级** |
+
+一句话：**不是把流程砍掉，而是把流程放到该放的地方。**
+
+## 一张图看懂判级
+
+```mermaid
+flowchart TD
+    Q["用户请求"] --> R{"要改文件吗？"}
+    R -->|否| S{"需要跨多文件调查？"}
+    S -->|否| T4["T4 即时<br/>直接回答"]
+    S -->|是| T3R["T3 快速<br/>只读调查"]
+    R -->|是| C{"范围与风险"}
+    C -->|单点、可逆| T3W["T3 快速<br/>2 步 + 自检"]
+    C -->|2–3 文件 / 根因未知| T2["T2 标准<br/>4 步 + L2 审查"]
+    C -->|跨模块 / 架构 / 高风险| T1["T1 完整<br/>6 步 + L2–L3 审查"]
+    T1 --> X{"生产写 / 删除 / 外发？"}
+    T2 --> X
+    X -->|是| STOP["暂停并取得明确确认"]
+    X -->|否| GO["执行"]
+```
+
+### 判级示例
+
+| 用户请求 | 判级 | 处理方式 |
+|---------|------|---------|
+| “这个函数是干嘛的？” | T4 | 直接回答 |
+| “把 README 里的端口改成 8080” | T3 | 改完一句话 |
+| “登录接口偶发 500，查一下” | T2 | 4 步 + L2 审查 |
+| “加一套 RBAC 权限体系” | T1 | 6 步 + L2–L3 审查 |
+| “生产环境把这批脏数据清掉” | T1 + 人工确认 | 不可逆 + 生产写操作 |
+
+## 分级取舍：成本 vs 保障
+
+```mermaid
+quadrantChart
+    title 流程成本与保障强度
+    x-axis 低流程成本 --> 高流程成本
+    y-axis 低保障 --> 高保障
+    quadrant-1 重流程区
+    quadrant-2 理想区
+    quadrant-3 轻流程区
+    quadrant-4 过度流程区
+    T4 即时: [0.12, 0.15]
+    T3 快速: [0.32, 0.38]
+    T2 标准: [0.62, 0.72]
+    T1 完整: [0.88, 0.92]
+```
+
+T4 追求零流程成本；T3 用最小流程换可逆；T2/T1 把成本花在需求、审查和验收上。
+
+## 同一句提问，两种处理
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as 用户
+    participant N as 无分级 AI
+    participant G as T1–T4 AI
+    U->>N: 这个函数是干嘛的？
+    N->>N: 建清单、派子智能体、写方案
+    N-->>U: 长报告 + 流程说明
+    U->>G: 这个函数是干嘛的？
+    G-->>U: 直接回答（T4）
+```
+
+## 各级流程长度
+
+```mermaid
+timeline
+    title T1 六步流程（不允许跳步）
+    Step 1 : 需求理解 : 产出验收标准
+    Step 2 : 方案对决 : 用户选择
+    Step 3 : 技术方案 : 任务清单
+    Step 4 : 编码执行 : 独立审查
+    Step 5 : 测试验收 : 验收结论
+    Step 6 : 完成报告 : 汇总交付
+```
+
+| 级别 | 适用场景 | 流程 | 子智能体 | 审查 | 汇报 |
+|------|---------|------|---------|------|------|
+| **T1-完整** | 新功能、重构、架构变更、跨模块改造 | 6 步 | 多个 | L2–L3 | 每步完整 |
+| **T2-标准** | 功能优化、中等 Bug、接口、多文件修改 | 4 步 | 2–3 个 | L2 | 阶段 + 下一步 |
+| **T3-快速** | 小 Bug、配置、文档、单文件小改、只读调查 | 2 步 | 0–1 个 | 自检 | 一句话 |
+| **T4-即时** | 信息查询、简单问答、看日志/状态 | 直接回答 | 无 | 无 | 不汇报 |
 
 ## 解决什么
 
@@ -79,11 +180,20 @@ Windows 可以用：
 | **Gemini CLI** | `GEMINI.md` 或 `~/.gemini/GEMINI.md` | Markdown | 规则 |
 | **任意聊天工具** | 粘贴 `adapters/universal/PROMPT.md` | 纯文本 | 兜底 |
 
+```mermaid
+pie showData
+    title 15 种接入方式的实现形态
+    "原生技能 SKILL.md" : 3
+    "编辑器规则文件" : 11
+    "AGENTS.md / 通用提示词" : 1
+```
+
 **格式核对日期：2026-12-03。** Claude Code、Codex、Cline、Copilot、Windsurf/Devin、Continue、Kiro 按官方文档核对；Cursor 官方文档当前不可达（域名迁移），按长期稳定的 `.cursor/rules/*.mdc` 约定提供，并由 `AGENTS.md` 兜底；Roo、Trae、Zed、Aider、Gemini 按公开约定提供。规则格式会随版本变化，未列出的编辑器优先用 `AGENTS.md` 或通用 `PROMPT.md`。
 
 ## 怎么触发
 
 - **自然语言**：说“判一下级别 / 这是 T 几 / 走完整流程 / 不用走流程直接做 / 快速处理 / 认真做 / 简单问题别搞复杂”。
+- **英文触发**：说 “grade this / how heavy should this be / go full process / just do it / keep it simple”。
 - **自动**：技能原生编辑器靠 `description` / `when_to_use` 匹配；规则适配器（`always_on` / `alwaysApply` / `inclusion: always`）每次会话都会加载。
 - **可选：全局路由行**。想让技能原生编辑器每个会话都主动加载，在全局指令文件的核心原则里加一行：
 
@@ -94,7 +204,7 @@ Windows 可以用：
 ## 目录结构
 
 ```text
-grading_rules/
+task_grading/
 ├── core/task-grading.md        # 唯一内容源（精简、常驻规则）
 ├── task-grading/               # 技能原生版本
 │   ├── SKILL.md                # 由 build.py 生成，不要手改
@@ -120,6 +230,8 @@ grading_rules/
 └── sync.ps1                    # 维护者自用：同步到本机四个技能根
 ```
 
+> 仓库目录名是 `task_grading`；技能名与安装路径仍保持 `task-grading`，避免破坏已有安装。
+
 ## 更新
 
 1. 改 `core/task-grading.md`（判级逻辑的唯一来源）。
@@ -144,3 +256,11 @@ grading_rules/
 - 这套规则假设编辑器有文件读写与命令执行能力；纯聊天工具只能获得“判级 + 建议”，不能自动执行。
 - 子智能体数量、并行能力因编辑器而异；规则里已写明“能力缺失时单线程降级，禁止虚构工具”。
 - 规则文件格式可能随编辑器版本变化；安装器只负责放文件，不保证旧版本编辑器能识别新路径。
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+[English](README.en.md) | **简体中文**
