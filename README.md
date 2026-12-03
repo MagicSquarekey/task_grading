@@ -42,37 +42,13 @@
 
 **什么时候不必装：** 纯聊天、一次性事实问答、对延迟极敏感且可逆的小任务；这些场景 T4 本来就该直答。
 
-```mermaid
-flowchart LR
-    subgraph WITHOUT["不使用 skill"]
-        W1["同一句请求"] --> W2["模型按默认习惯处理"]
-        W2 --> W3["流程与结果随模型 / 编辑器 / 上下文波动"]
-    end
-    subgraph WITH["使用 T1–T4 skill"]
-        S1["同一句请求"] --> S2["四维判级"]
-        S2 --> S3["T4 / T3 / T2 / T1"]
-        S3 --> S4["匹配的流程 + 独立审查"]
-        S4 --> S5["可预测的交付与汇报"]
-    end
-```
+![使用 skill vs 不使用 skill](assets/charts/compare-zh.webp)
 
 ## 一张图看懂判级
 
-```mermaid
-flowchart TD
-    Q["用户请求"] --> R{"要改文件吗？"}
-    R -->|否| S{"需要跨多文件调查？"}
-    S -->|否| T4["T4 即时<br/>直接回答"]
-    S -->|是| T3R["T3 快速<br/>只读调查"]
-    R -->|是| C{"范围与风险"}
-    C -->|单点、可逆| T3W["T3 快速<br/>2 步 + 自检"]
-    C -->|2–3 文件 / 根因未知| T2["T2 标准<br/>4 步 + L2 审查"]
-    C -->|跨模块 / 架构 / 高风险| T1["T1 完整<br/>6 步 + L2–L3 审查"]
-    T1 --> X{"生产写 / 删除 / 外发？"}
-    T2 --> X
-    X -->|是| STOP["暂停并取得明确确认"]
-    X -->|否| GO["执行"]
-```
+![任务分级决策图](assets/charts/decision-zh.webp)
+
+*图表为 1600×900 渲染图，点击可查看大图。*
 
 ### 判级示例
 
@@ -86,50 +62,17 @@ flowchart TD
 
 ## 分级取舍：成本 vs 保障
 
-```mermaid
-quadrantChart
-    title 流程成本与保障强度
-    x-axis 低流程成本 --> 高流程成本
-    y-axis 低保障 --> 高保障
-    quadrant-1 重流程区
-    quadrant-2 理想区
-    quadrant-3 轻流程区
-    quadrant-4 过度流程区
-    T4 即时: [0.12, 0.15]
-    T3 快速: [0.32, 0.38]
-    T2 标准: [0.62, 0.72]
-    T1 完整: [0.88, 0.92]
-```
+![分级取舍：成本 vs 保障](assets/charts/quadrant-zh.webp)
 
 T4 追求零流程成本；T3 用最小流程换可逆；T2/T1 把成本花在需求、审查和验收上。
 
 ## 同一句提问，两种处理
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant U as 用户
-    participant N as 无分级 AI
-    participant G as T1–T4 AI
-    U->>N: 这个函数是干嘛的？
-    N->>N: 建清单、派子智能体、写方案
-    N-->>U: 长报告 + 流程说明
-    U->>G: 这个函数是干嘛的？
-    G-->>U: 直接回答（T4）
-```
+![同一句提问，两种处理](assets/charts/chat-zh.webp)
 
 ## 各级流程长度
 
-```mermaid
-timeline
-    title T1 六步流程（不允许跳步）
-    Step 1 : 需求理解 : 产出验收标准
-    Step 2 : 方案对决 : 用户选择
-    Step 3 : 技术方案 : 任务清单
-    Step 4 : 编码执行 : 独立审查
-    Step 5 : 测试验收 : 验收结论
-    Step 6 : 完成报告 : 汇总交付
-```
+![T1 六步流程](assets/charts/timeline-zh.webp)
 
 | 级别 | 适用场景 | 流程 | 子智能体 | 审查 | 汇报 |
 |------|---------|------|---------|------|------|
@@ -213,13 +156,7 @@ Windows 可以用：
 | **Gemini CLI** | `GEMINI.md` 或 `~/.gemini/GEMINI.md` | Markdown | 规则 |
 | **任意聊天工具** | 粘贴 `adapters/universal/PROMPT.md` | 纯文本 | 兜底 |
 
-```mermaid
-pie showData
-    title 15 种接入方式（含通用兜底）
-    "原生技能 SKILL.md" : 3
-    "编辑器规则文件" : 11
-    "AGENTS.md / 通用提示词" : 1
-```
+![接入方式分布](assets/charts/donut-zh.webp)
 
 **格式核对日期：2026-12-03。** Claude Code、Codex、Cline、Copilot、Windsurf/Devin、Continue、Kiro 按官方文档核对；Cursor 官方文档当前不可达（域名迁移），按长期稳定的 `.cursor/rules/*.mdc` 约定提供，并由 `AGENTS.md` 兜底；Roo、Trae、Zed、Aider、Gemini 按公开约定提供。规则格式会随版本变化，未列出的编辑器优先用 `AGENTS.md` 或通用 `PROMPT.md`。
 
@@ -238,6 +175,7 @@ pie showData
 
 ```text
 task_grading/
+├── assets/charts/              # 中英文图表（AI 背景 + 本地排版）
 ├── core/task-grading.md        # 唯一内容源（精简、常驻规则）
 ├── task-grading/               # 技能原生版本
 │   ├── SKILL.md                # 由 build.py 生成，不要手改
@@ -276,7 +214,7 @@ task_grading/
 
 3. 重新运行安装器（或手动覆盖目标文件）。
 
-`task-grading/SKILL.md` 和 `adapters/` 都是生成物，不要直接编辑，否则下次构建会被覆盖。
+`task-grading/SKILL.md` 和 `adapters/` 都是生成物，不要直接编辑，否则下次构建会被覆盖。图表资产在 `assets/charts/`，由独立的排版流程生成，不由 `build.py` 管理；改图时请同时更新中英文两套。
 
 ## 卸载
 
