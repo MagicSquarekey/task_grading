@@ -48,7 +48,7 @@
 
 ![任务分级决策图](assets/charts/decision-zh.webp)
 
-*图表为 1600×900 渲染图，点击可查看大图。*
+*图表为 1280×720 画布、2560×1440 导出，点击可查看大图。*
 
 ### 判级示例
 
@@ -72,7 +72,7 @@ T4 追求零流程成本；T3 用最小流程换可逆；T2/T1 把成本花在�
 
 ## 各级流程长度
 
-![T1 六步流程](assets/charts/timeline-zh.webp)
+![各级流程长度：T1 六步、T2 四步、T3 两步、T4 直接回答](assets/charts/timeline-zh.webp)
 
 | 级别 | 适用场景 | 流程 | 子智能体 | 审查 | 汇报 |
 |------|---------|------|---------|------|------|
@@ -176,6 +176,7 @@ Windows 可以用：
 ```text
 task_grading/
 ├── assets/charts/              # 中英文图表（AI 背景 + 本地排版）
+│   └── src/build_charts.py     # 重新渲染全部图表（需 Chrome + Pillow）
 ├── core/task-grading.md        # 唯一内容源（精简、常驻规则）
 ├── task-grading/               # 技能原生版本
 │   ├── SKILL.md                # 由 build.py 生成，不要手改
@@ -214,7 +215,11 @@ task_grading/
 
 3. 重新运行安装器（或手动覆盖目标文件）。
 
-`task-grading/SKILL.md` 和 `adapters/` 都是生成物，不要直接编辑，否则下次构建会被覆盖。图表资产在 `assets/charts/`，由独立的排版流程生成，不由 `build.py` 管理；改图时请同时更新中英文两套。
+`task-grading/SKILL.md` 和 `adapters/` 都是生成物，不要直接编辑，否则下次构建会被覆盖。图表在 `assets/charts/`，由 `assets/charts/src/build_charts.py` 渲染（需 Chrome 和 Pillow），不由 `build.py` 管理；改图只改这个脚本，中英文两套一起重新生成：
+
+```bash
+python -I assets/charts/src/build_charts.py
+```
 
 ## 卸载
 
