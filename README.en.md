@@ -9,6 +9,7 @@ Portable, editor-agnostic task-grading rules for AI coding agents: decide how he
 ![levels](https://img.shields.io/badge/levels-T1%E2%80%93T4-blue)
 ![editors](https://img.shields.io/badge/editors-15-green)
 ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![release](https://img.shields.io/github/v/release/MagicSquarekey/task_grading)
 
 ## Three approaches compared
 
@@ -135,6 +136,8 @@ On Windows:
 ```powershell
 .\install.ps1 -Scope user -Editors recommended
 ```
+
+Or use the packaged skill: download `task-grading-v<version>.zip` from [Releases](https://github.com/MagicSquarekey/task_grading/releases) and unzip it into the `task-grading/` directory from the table above (`SKILL.md` sits at the archive root).
 
 ## Support matrix
 
