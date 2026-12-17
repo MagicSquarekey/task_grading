@@ -9,6 +9,7 @@
 ![levels](https://img.shields.io/badge/levels-T1%E2%80%93T4-blue)
 ![editors](https://img.shields.io/badge/editors-15-green)
 ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![release](https://img.shields.io/github/v/release/MagicSquarekey/task_grading)
 
 ## 三种做法对照
 
@@ -135,6 +136,8 @@ Windows 可以用：
 ```powershell
 .\install.ps1 -Scope user -Editors recommended
 ```
+
+也可以直接用打包好的 skill：从 [Releases](https://github.com/MagicSquarekey/task_grading/releases) 下载 `task-grading-v<版本>.zip`，解压到上表对应的 `task-grading/` 目录（压缩包根目录就是 `SKILL.md`）。
 
 ## 支持矩阵
 
